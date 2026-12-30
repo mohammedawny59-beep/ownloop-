@@ -1,1 +1,1 @@
-export default function sitemap(){const b=process.env.NEXT_PUBLIC_SITE_URL||'https://ownloop.vercel.app';return['','/terms','/privacy','/disclaimer'].map(p=>({url:b+p,lastModified:new Date()}));}
+export default function sitemap(){const b=process.env.NEXT_PUBLIC_SITE_URL||'https://ownloop.vercel.app';return['','/sell-online-business','/buy-online-business','/find-business-partner','/sell-saas','/sell-ecommerce-store','/terms','/privacy','/disclaimer'].map(p=>({url:b+p,lastModified:new Date()}));}
