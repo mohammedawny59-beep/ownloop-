@@ -1,0 +1,1 @@
+export default function Logo({size=34}){return(<svg width={size} height={size} viewBox="0 0 100 100" aria-label="Ownloop logo" role="img"><path d="M62 8 A44 44 0 1 1 50 94" fill="none" stroke="#0B1F3A" strokeWidth="15"/><path d="M38 92 A44 44 0 1 1 50 6" fill="none" stroke="#0E7C5B" strokeWidth="15"/></svg>);}
