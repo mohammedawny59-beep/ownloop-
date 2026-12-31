@@ -1,3 +1,4 @@
+import {siteUrl} from '@/lib/site';
 import {getListings,profitability,priceMultiple,categories} from '@/lib/listings';
 import {FilterForm,TrackLink} from '@/components/Track';
 export const dynamic='force-dynamic';
@@ -20,7 +21,7 @@ export default async function Businesses({searchParams}){
      &&(!prof||profitability(b)===prof);
  });
  items.sort((a,b)=>sort==='price-asc'?a.askingPrice-b.askingPrice:sort==='price-desc'?b.askingPrice-a.askingPrice:sort==='profit-desc'?(b.monthlyProfit||0)-(a.monthlyProfit||0):new Date(b.createdAt)-new Date(a.createdAt));
- const real=items.filter(b=>!b.demo);const schema={'@context':'https://schema.org','@type':'ItemList',name:'Businesses for sale on Ownloop',itemListElement:real.map((b,i)=>({'@type':'ListItem',position:i+1,name:b.name,url:(process.env.NEXT_PUBLIC_SITE_URL||'https://ownloop.vercel.app')+'/businesses/'+b.slug}))};
+ const real=items.filter(b=>!b.demo);const schema={'@context':'https://schema.org','@type':'ItemList',name:'Businesses for sale on Ownloop',itemListElement:real.map((b,i)=>({'@type':'ListItem',position:i+1,name:b.name,url:(siteUrl())+'/businesses/'+b.slug}))};
  return(<section className="section"><script type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify(schema).replace(/</g,'\\u003c')}}/><p className="eyebrow">Marketplace</p><h2>Businesses for sale</h2>
  <FilterForm sp={sp} categories={categories}/>
  {items.length===0?<div className="card"><h3>No businesses match yet</h3><p>Try widening your filters, or tell us what you want to buy.</p><a className="btn primary" href="/#forms">Tell us what you want</a></div>:
