@@ -3,9 +3,13 @@ import {validate} from '@/lib/validate';import {insertSubmission,listSubmissions
 import {getListings} from '@/lib/listings';import {rateLimit,clientIp} from '@/lib/ratelimit';
 const norm=s=>String(s||'').trim().toLowerCase().replace(/\s+/g,' ');
 export async function POST(req){
- // Rate-limit every attempt (success or failure): 10 per 10 minutes per IP.
- if(!rateLimit('submit:'+clientIp(req),10,600000))return NextResponse.json({error:'Too many submissions. Please try again later.'},{status:429});
- let b;try{b=await req.json();}catch{return NextResponse.json({error:'Invalid request.'},{status:400});}
+ let b;try{b=await req.json();}catch{b=null;}
+ // Persistent rate limit per form type + IP: 10 attempts / 10 minutes,
+ // counting successes and failures. Fails closed if the database is down.
+ const formType=['sell','buy','partner','contact'].includes(b?.type)?b.type:'unknown';
+ const rl=await rateLimit({formType:'submit-'+formType,ip:clientIp(req),limit:10,windowMs:600000});
+ if(rl.unavailable)return NextResponse.json({error:'Service temporarily unavailable. Please try again shortly.'},{status:503});
+ if(!rl.allowed)return NextResponse.json({error:'Too many submissions. Please try again later.'},{status:429});
  if(!b||typeof b!=='object')return NextResponse.json({error:'Invalid request.'},{status:400});
  if(b.companyWebsite)return NextResponse.json({ok:true}); // honeypot
  const {errors,payload}=validate(b.type,b);
