@@ -1,1 +1,1 @@
-{"dependencies":{"@neondatabase/serverless":"^1.0.0","next":"^15.3.0","react":"^19.0.0","react-dom":"^19.0.0"},"name":"ownloop","private":true,"scripts":{"build":"next build","dev":"next dev","start":"next start"},"version":"0.1.0"}
+{"dependencies":{"@neondatabase/serverless":"^1.0.0","@vercel/analytics":"^2.0.1","next":"^15.3.0","react":"^19.0.0","react-dom":"^19.0.0"},"name":"ownloop","private":true,"scripts":{"build":"next build","dev":"next dev","start":"next start"},"version":"0.1.0"}
