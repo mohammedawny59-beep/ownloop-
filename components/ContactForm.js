@@ -5,9 +5,10 @@ export default function ContactForm({slug,name}){
  async function submit(e){e.preventDefault();setState({loading:true});
   const fd=new FormData(e.currentTarget);
   const body={type:'contact',listingSlug:slug,consent:fd.get('consent')==='on',name:fd.get('name'),email:fd.get('email'),description:fd.get('description'),companyWebsite:fd.get('companyWebsite')};
-  try{const r=await fetch('/api/submit',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)});const d=await r.json();
-   if(!r.ok)setState({errors:d.errors||{},error:d.error});else{track('contact_submission',{slug});setState({ok:true});}
-  }catch{setState({error:'Something went wrong. Please try again.'});}}
+  let r;try{r=await fetch('/api/submit',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)});}catch{setState({error:'Something went wrong. Please try again.'});return;}
+  const d=await r.json().catch(()=>({}));
+  if(!r.ok){setState({errors:d.errors||{},error:d.error||'Something went wrong. Please try again.'});return;}
+  try{track('contact_submission',{slug});}catch{}setState({ok:true});}
  if(state.ok)return(<div className="success" role="status"><h3>Message received</h3><p>Thanks — Ownloop will introduce you to the seller of {name} by email. Your email is never published.</p></div>);
  const er=state.errors||{};
  return(<form onSubmit={submit} noValidate style={{display:'grid',gap:16,maxWidth:640}}>
