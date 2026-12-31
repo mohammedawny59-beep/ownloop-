@@ -6,6 +6,7 @@ export async function POST(req){
  // Rate-limit every attempt (success or failure): 10 per 10 minutes per IP.
  if(!rateLimit('submit:'+clientIp(req),10,600000))return NextResponse.json({error:'Too many submissions. Please try again later.'},{status:429});
  let b;try{b=await req.json();}catch{return NextResponse.json({error:'Invalid request.'},{status:400});}
+ if(!b||typeof b!=='object')return NextResponse.json({error:'Invalid request.'},{status:400});
  if(b.companyWebsite)return NextResponse.json({ok:true}); // honeypot
  const {errors,payload}=validate(b.type,b);
  if(Object.keys(errors).length)return NextResponse.json({errors},{status:422});

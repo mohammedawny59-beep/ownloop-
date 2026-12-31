@@ -1,6 +1,7 @@
 import {getListings,profitability,priceMultiple,categories} from '@/lib/listings';
+import {FilterForm,TrackLink} from '@/components/Track';
 export const dynamic='force-dynamic';
-export const metadata={title:'Businesses for Sale | Ownloop',description:'Browse online businesses listed for sale on Ownloop.',alternates:{canonical:'/businesses'}};
+export const metadata={title:'Businesses for Sale | Ownloop',description:'Browse online businesses listed for sale on Ownloop: SaaS, e-commerce stores, websites and apps. Free introductions, no commission.',alternates:{canonical:'/businesses'},openGraph:{title:'Businesses for Sale | Ownloop',description:'Browse online businesses listed for sale on Ownloop. Free introductions, no commission.',type:'website',url:'/businesses'},twitter:{card:'summary',title:'Businesses for Sale | Ownloop',description:'Browse online businesses listed for sale on Ownloop.'}};
 const money=v=>v==null?'—':'$'+Number(v).toLocaleString();
 const numParam=(v,fallback)=>{const n=Number(v);return v!==undefined&&v!==''&&Number.isFinite(n)&&n>=0?n:fallback;};
 export default async function Businesses({searchParams}){
@@ -19,20 +20,9 @@ export default async function Businesses({searchParams}){
      &&(!prof||profitability(b)===prof);
  });
  items.sort((a,b)=>sort==='price-asc'?a.askingPrice-b.askingPrice:sort==='price-desc'?b.askingPrice-a.askingPrice:sort==='profit-desc'?(b.monthlyProfit||0)-(a.monthlyProfit||0):new Date(b.createdAt)-new Date(a.createdAt));
- return(<section className="section"><p className="eyebrow">Marketplace</p><h2>Businesses for sale</h2>
- <form className="filters" method="get">
-  <input name="q" placeholder="Search name, keyword or reason" defaultValue={sp.q||''}/>
-  <select name="category" defaultValue={cat}><option value="">All categories</option>{categories.map(c=><option key={c}>{c}</option>)}</select>
-  <input name="minPrice" type="number" min="0" placeholder="Min price" defaultValue={sp.minPrice||''}/>
-  <input name="maxPrice" type="number" min="0" placeholder="Max price" defaultValue={sp.maxPrice||''}/>
-  <input name="minRevenue" type="number" min="0" placeholder="Min monthly revenue" defaultValue={sp.minRevenue||''}/>
-  <input name="maxRevenue" type="number" min="0" placeholder="Max monthly revenue" defaultValue={sp.maxRevenue||''}/>
-  <input name="minProfit" type="number" min="0" placeholder="Min monthly profit" defaultValue={sp.minProfit||''}/>
-  <input name="minUsers" type="number" min="0" placeholder="Min users" defaultValue={sp.minUsers||''}/>
-  <select name="profitability" defaultValue={prof}><option value="">Any profitability</option><option>Profitable</option><option>Revenue Generating</option><option>Pre-Revenue</option></select>
-  <select name="sort" defaultValue={sort}><option value="newest">Newest</option><option value="price-asc">Price: low to high</option><option value="price-desc">Price: high to low</option><option value="profit-desc">Profit: high to low</option></select>
-  <button className="btn primary">Filter</button>
- </form>
+ const real=items.filter(b=>!b.demo);const schema={'@context':'https://schema.org','@type':'ItemList',name:'Businesses for sale on Ownloop',itemListElement:real.map((b,i)=>({'@type':'ListItem',position:i+1,name:b.name,url:(process.env.NEXT_PUBLIC_SITE_URL||'https://ownloop.vercel.app')+'/businesses/'+b.slug}))};
+ return(<section className="section"><script type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify(schema).replace(/</g,'\\u003c')}}/><p className="eyebrow">Marketplace</p><h2>Businesses for sale</h2>
+ <FilterForm sp={sp} categories={categories}/>
  {items.length===0?<div className="card"><h3>No businesses match yet</h3><p>Try widening your filters, or tell us what you want to buy.</p><a className="btn primary" href="/#forms">Tell us what you want</a></div>:
- <div className="cards">{items.map(b=>{const m=priceMultiple(b);return(<article className="card" key={b.id}>{b.demo&&<span className="badge">DEMO – NOT A REAL BUSINESS</span>}<h3>{b.name}</h3><p>{b.category} · {profitability(b)}</p><p><strong>{money(b.askingPrice)}</strong> asking{m?` · ${m.toFixed(1)}x annual profit`:''}</p><p>Revenue {money(b.monthlyRevenue)}/mo · Profit {money(b.monthlyProfit)}/mo</p><p>Users {b.users==null?'—':Number(b.users).toLocaleString()} · {b.weeklyHours==null?'—':b.weeklyHours} hrs/week</p><a className="btn primary" href={'/businesses/'+b.slug}>View business</a></article>);})}</div>}
+ <div className="cards">{items.map(b=>{const m=priceMultiple(b);return(<article className="card" key={b.id}>{b.demo&&<span className="badge">DEMO – NOT A REAL BUSINESS</span>}<h3>{b.name}</h3><p>{b.category} · {profitability(b)}</p><p><strong>{money(b.askingPrice)}</strong> asking{m?` · ${m.toFixed(1)}x annual profit`:''}</p><p>Revenue {money(b.monthlyRevenue)}/mo · Profit {money(b.monthlyProfit)}/mo</p><p>Users {b.users==null?'—':Number(b.users).toLocaleString()} · {b.weeklyHours==null?'—':b.weeklyHours} hrs/week</p><TrackLink className="btn primary" href={'/businesses/'+b.slug} event="listing_click" props={{slug:b.slug,category:b.category,demo:!!b.demo}}>View business</TrackLink></article>);})}</div>}
  </section>);}
